@@ -1,0 +1,37 @@
+name: brew test-bot
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Checkout tap
+        uses: actions/checkout@v4
+
+      - name: Tap from local path
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/edgarcosta"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/edgarcosta/homebrew-math"
+
+      - name: Install and test formulae
+        run: |
+          for formula in Formula/*.rb; do
+            name=$(basename "$formula" .rb)
+            echo "::group::$name"
+            brew install --build-from-source "edgarcosta/math/$name"
+            brew test "edgarcosta/math/$name"
+            brew audit "edgarcosta/math/$name"
+            echo "::endgroup::"
+          done

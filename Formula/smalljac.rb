@@ -3,7 +3,7 @@ class Smalljac < Formula
   homepage "http://math.mit.edu/~drew/"
   # tag "math"
   url "http://math.mit.edu/~drew/smalljac_v4.1.3.tar"
-  sha256 "8de2e7ec33c2b703dbfc3644e5751cf5b7e4e8f282d78af955237f2990a6533b"
+  sha256 "5a145509e491bba19bf73d8104576083286bd35aea2a149c7c516e9ea5ca8ec7"
 
   depends_on "gmp"
   depends_on "ff_poly"
@@ -14,6 +14,11 @@ class Smalljac < Formula
     system "make"
     system "make", "install", "INSTALL_ROOT=#{prefix}"
   end
+
+  test do
+    output = shell_output("#{bin}/lpoly 'x^5+3x^3-2x+1' 10000019")
+    assert_match "100000380000361", output
+  end
 end
 __END__
 diff --git a/makefile b/makefile
@@ -23,7 +28,7 @@ index 6ea1402..3dd6cfa 100644
 @@ -1,9 +1,9 @@
 -CC = gcc
 +#CC = gcc
- CFLAGS = -O3 -fomit-frame-pointer -funroll-loops -m64 -pedantic -std=gnu99
+ CFLAGS = -O3 -fomit-frame-pointer -funroll-loops -m64 -std=gnu99
 -LDFLAGS = -static
 +LDFLAGS = # -static
 -INCLUDES = -I/usr/local/include

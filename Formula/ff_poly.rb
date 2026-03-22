@@ -1,9 +1,9 @@
 class FfPoly < Formula
-  desc "fast finite field arithmetic over word size prime fields (up to 61 bits)"
+  desc "Fast finite field arithmetic over word size prime fields (up to 61 bits)"
   homepage "http://math.mit.edu/~drew/"
   # tag "math"
   url "http://math.mit.edu/~drew/ff_poly_v1.2.7.tar"
-  sha256 "686efe53ee138e8be76ec65b1edd0a07e7c661d1ab3a21accb55dee5d019a104"
+  sha256 "ffbe5c7f7ce077f3fedb530656b0f7ae95268cf23a38c9adfc3f654a65973b13"
 
   depends_on "gmp"
 
@@ -32,7 +32,7 @@ index b058da1..36ab4aa 100644
 +# INSTALL_ROOT = /usr/local
 
  HEADERS = asm.h ff.h ffmontgomery64.h ff2k.h ffext.h ffpolyfromroots.h ffpolybig.h ffpolysmall.h ffpoly.h cstd.h ntutil.h polyparse.h
- OBJECTS = ff.o ff2k.o  ffext.o  ffpolyfromroots.o ffpolysmall.o ffpoly_small.o polyparse.o
+ OBJECTS = cstd.o ff.o ff2k.o  ffext.o  ffpolyfromroots.o ffpolysmall.o ffpoly_small.o polyparse.o
 @@ -15,9 +15,10 @@ clean:
  	rm -f libff_poly.a
 
