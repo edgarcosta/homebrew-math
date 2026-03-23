@@ -1,21 +1,66 @@
 class GmpEcm < Formula
   desc "Elliptic Curve Method for integer factorization"
   homepage "https://gitlab.inria.fr/zimmerma/ecm"
-  url "https://gitlab.inria.fr/zimmerma/ecm/uploads/ad3e5019fef98819ceae58b78f4cce93/ecm-7.0.6.tar.gz"
-  sha256 "7d20ece61ab6a20ad85f2c18064cabd77dc46a96ff894b5220dbb16e4666e8a5"
-  license "LGPL-3.0-or-later"
+  url "https://gitlab.inria.fr/zimmerma/ecm/-/archive/git-7.0.6/ecm-git-7.0.6.tar.gz"
+  sha256 "d7f7cbfe414ae019fa0cd610685b9ad4d04d333ee3d826a05e6e5affd95ca91a"
+  license all_of: ["GPL-3.0-or-later", "LGPL-3.0-or-later"]
+  head "https://gitlab.inria.fr/zimmerma/ecm.git", branch: "master"
 
+  livecheck do
+    url :stable
+    regex(/git[._-]v?(\d+(?:\.\d+)+)/i)
+  end
+
+  depends_on "autoconf" => :build
+  depends_on "automake" => :build
+  depends_on "libtool" => :build
   depends_on "gmp"
 
   def install
-    system "./configure", "--prefix=#{prefix}",
-                          "--with-gmp=#{Formula["gmp"].opt_prefix}",
+    system "autoreconf", "--force", "--install"
+    system "./configure", *std_configure_args,
+                          "--with-gmp=#{Formula["gmp"].prefix}",
                           "--enable-shared"
     system "make"
     system "make", "install"
   end
 
   test do
-    assert_match "**********", pipe_output("#{bin}/ecm 100", "121\n")
+    # Test the ecm binary: factor 121 = 11 * 11
+    assert_match "Factor found", pipe_output("#{bin}/ecm 100", "121\n")
+
+    # Test linking against libecm using the P-1 method, which is
+    # deterministic: P-1 with B1=5 finds 31 from 3937 = 31 * 127
+    # because 31-1 = 30 = 2*3*5 is 5-smooth while
+    # 127-1 = 126 = 2*3^2*7 is not.
+    (testpath/"test.c").write <<~C
+      #include <stdlib.h>
+      #include <gmp.h>
+      #include <ecm.h>
+
+      int main(void) {
+        mpz_t n, f;
+        ecm_params q;
+
+        mpz_init_set_ui(n, 3937);
+        mpz_init(f);
+        ecm_init(q);
+
+        q->method = ECM_PM1;
+
+        int ret = ecm_factor(f, n, 5.0, q);
+        if (ret <= 0 || mpz_cmp_ui(f, 31) != 0)
+          return 1;
+
+        ecm_clear(q);
+        mpz_clear(f);
+        mpz_clear(n);
+        return 0;
+      }
+    C
+    system ENV.cc, "test.c", "-o", "test",
+           "-I#{include}", "-L#{lib}", "-L#{Formula["gmp"].lib}",
+           "-lecm", "-lgmp"
+    system "./test"
   end
 end
