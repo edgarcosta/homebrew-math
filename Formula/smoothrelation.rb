@@ -34,7 +34,7 @@ diff --git a/makefile b/makefile
 +LDFLAGS =
 +INCLUDES =
  LIBS = -lgmp -lm
-
+ 
 -HEADERS = mpzutil.h mpzqform.h mpzsmoothscan.h
 -OBJECTS = mpzutil.o mpzqform.o mpzsmoothscan.o smoothrelation.o
 +HEADERS = mpzutil.h mpzqform.h mpzsmoothscan.h prime.h
