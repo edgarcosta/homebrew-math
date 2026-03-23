@@ -6,12 +6,22 @@ class FfPoly < Formula
   sha256 "ffbe5c7f7ce077f3fedb530656b0f7ae95268cf23a38c9adfc3f654a65973b13"
 
   depends_on "gmp"
+  depends_on arch: :x86_64
 
   patch :DATA
 
   def install
     system "make"
     system "make", "install", "INSTALL_ROOT=#{prefix}"
+  end
+
+  test do
+    (testpath/"test.c").write <<~C
+      #include "ff_poly.h"
+      int main(void) { return 0; }
+    C
+    system ENV.cc, "test.c", "-I#{include}", "-L#{lib}", "-lff_poly", "-lgmp", "-lm", "-o", "test"
+    system "./test"
   end
 end
 __END__

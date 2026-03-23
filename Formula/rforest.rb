@@ -29,7 +29,8 @@ diff --git a/makefile b/makefile
 -CC = gcc
 +#CC = gcc
  ##### using -fPIC slows things down by a few percent, not a big deal
- CFLAGS = -O3 -fPIC -fomit-frame-pointer -funroll-loops -m64 -pedantic -std=gnu11
+-CFLAGS = -O3 -fPIC -fomit-frame-pointer -funroll-loops -m64 -pedantic -std=gnu11
++CFLAGS = -O3 -fPIC -fomit-frame-pointer -funroll-loops -pedantic -std=gnu11
  LDFLAGS =
 -INCLUDES = -I/usr/local/include
 -LIBS = -L/usr/local/lib -lgmp -lm

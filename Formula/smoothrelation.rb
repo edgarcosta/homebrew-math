@@ -30,7 +30,7 @@ diff --git a/makefile b/makefile
 -LDFLAGS = -static
 -INCLUDES = -I/usr/local/include
 +#CC = gcc
-+CFLAGS = -O3 -Wall -fcommon -fomit-frame-pointer -funroll-loops -m64 -std=gnu99
++CFLAGS = -O3 -Wall -fcommon -fomit-frame-pointer -funroll-loops -std=gnu99
 +LDFLAGS =
 +INCLUDES =
  LIBS = -lgmp -lm

@@ -7,6 +7,7 @@ class Smalljac < Formula
 
   depends_on "gmp"
   depends_on "ff_poly"
+  depends_on arch: :x86_64
 
   patch :DATA
 
